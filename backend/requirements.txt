@@ -1,0 +1,5 @@
+Flask==2.3.3
+ultralytics==8.1.25
+numpy
+opencv-python
+Pillow

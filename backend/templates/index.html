@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Parallax Background -->
+<div class="relative min-h-screen overflow-hidden bg-fixed bg-center bg-cover" 
+     style="background-image: url('{{ url_for('static', filename='img/tomato-bg.jpg') }}');">
+
+  <!-- Overlay -->
+  <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-green-900/30 backdrop-blur-sm"></div>
+
+  <!-- Foreground Content -->
+  <div class="relative z-10 flex items-center justify-center min-h-screen px-4 py-12">
+    <div class="max-w-xl w-full bg-white/90 backdrop-blur-lg p-8 rounded-3xl shadow-2xl border border-green-300 animate-fade-in">
+
+      <!-- Title -->
+      <h1 class="text-4xl font-extrabold text-center text-green-700 drop-shadow mb-8 tracking-tight">
+        🍅 Tomato Classifier
+      </h1>
+
+      <!-- Upload Form -->
+      <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="space-y-6">
+        <input type="file" name="image" accept="image/*" required
+               class="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 
+                      file:rounded-full file:border-0 file:text-sm file:font-semibold 
+                      file:bg-green-100 file:text-green-700 hover:file:bg-green-200 transition"/>
+
+        <button type="submit"
+                class="w-full bg-gradient-to-r from-green-500 to-green-700 text-white py-2 px-4 
+                       rounded-xl shadow-md hover:scale-105 hover:from-green-600 hover:to-green-800 
+                       transition-all duration-300 font-semibold">
+          Upload Image
+        </button>
+      </form>
+
+      <!-- Display Uploaded Image and Results -->
+      {% if filename %}
+      <div class="mt-10 text-center">
+        <p class="text-xl font-semibold text-green-700">Uploaded Tomato Image:</p>
+        <img src="{{ url_for('static', filename='results/' + filename) }}?{{ cache_buster }}"
+             alt="Uploaded Tomato"
+             class="mt-4 mx-auto rounded-xl shadow-lg border border-gray-300 max-w-sm hover:scale-105 transition-transform duration-300">
+
+        {% if class_name == "Not Confident" %}
+          <p class="text-yellow-600 font-semibold mt-6 animate-pulse">
+            ⚠️ We couldn’t confidently classify this image. Please try again.
+          </p>
+        {% else %}
+          <div class="mt-6 bg-green-50 p-4 rounded-xl border border-green-200 shadow-sm">
+            <p class="text-lg font-medium text-gray-700">
+              Prediction: <span class="text-green-700 font-bold">{{ predictions.label }}</span>
+            </p>
+            <p class="text-sm text-gray-600">Confidence: {{ predictions.confidence }}%</p>
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- Fade-in animation -->
+<style>
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.8s ease-out;
+}
+</style>
+{% endblock %}

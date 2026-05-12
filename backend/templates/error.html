@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Parallax background -->
+<div class="relative min-h-screen bg-fixed bg-center bg-cover" style="background-image: url('{{ url_for('static', filename='img/tomato-bg.jpg') }}');">
+  <div class="absolute inset-0 bg-gradient-to-b from-red-900/70 to-red-800/80 backdrop-blur-sm"></div>
+
+  <!-- Foreground content -->
+  <div class="relative z-10 flex items-center justify-center min-h-screen px-6">
+    <div class="max-w-md w-full bg-white/90 backdrop-blur-md border border-red-300 shadow-2xl rounded-2xl p-8 text-center animate-fade-in">
+
+      <!-- Error Icon -->
+      <div class="text-6xl text-red-600 drop-shadow-lg mb-4">❌</div>
+
+      <!-- Heading -->
+      <h2 class="text-3xl font-extrabold text-red-700 mb-2">Classification Unsuccessful</h2>
+
+      <!-- Explanation -->
+      <p class="text-gray-700 mb-3">We couldn't confidently classify the tomato image you uploaded.</p>
+      <p class="text-sm text-gray-600 mb-4">Our model requires at least <span class="font-semibold text-red-700">60% confidence</span> to ensure accurate results.</p>
+
+      <!-- Causes -->
+      <div class="text-left text-gray-700 bg-red-50 p-4 rounded-lg border border-red-100 shadow-sm">
+        <h3 class="font-semibold mb-2 text-red-700">Possible reasons:</h3>
+        <ul class="list-disc pl-5 text-sm space-y-1">
+          <li>Image is blurry or poorly lit</li>
+          <li>Tomato is not centered or not clearly visible</li>
+          <li>Busy/confusing background</li>
+          <li>Very small or overly large resolution</li>
+        </ul>
+      </div>
+
+      <!-- Retry Tip -->
+      <div class="mt-5 text-sm text-gray-700">
+        <p>Please try again with a clear, well-lit close-up of a single tomato.</p>
+      </div>
+
+      <!-- Retry Button -->
+      <a href="{{ url_for('upload') }}"
+         class="inline-block mt-6 px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold rounded-xl shadow-lg hover:from-red-700 hover:to-red-800 transition transform hover:scale-105">
+        🔁 Try Another Image
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Optional animation class -->
+<style>
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.6s ease-out;
+}
+</style>
+{% endblock %}

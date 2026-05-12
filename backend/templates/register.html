@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+  <div class="bg-white shadow-lg rounded-lg p-8 w-full max-w-md">
+    <h2 class="text-2xl font-bold text-green-600 mb-6 text-center">Register</h2>
+    <form method="POST">
+      <input name="username" type="text" placeholder="Username" class="w-full p-2 mb-4 border rounded" required />
+      <input name="email" type="email" placeholder="Email" class="w-full p-2 mb-4 border rounded" required />
+      <input name="password" type="password" placeholder="Password" class="w-full p-2 mb-6 border rounded" required />
+      <button type="submit" class="w-full bg-green-600 text-white p-2 rounded hover:bg-green-700">Register</button>
+    </form>
+    <p class="mt-4 text-center text-sm text-gray-600">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}" class="text-green-600 hover:underline">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

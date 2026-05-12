@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Real-Time Detection{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center space-y-6">
+  <h2 class="text-2xl font-bold text-green-600 animate__animated animate__fadeIn">🍅 Real-Time Tomato Detection</h2>
+
+  <!-- Camera Feed -->
+  <div class="relative border-4 border-green-600 rounded-md overflow-hidden shadow-lg animate__animated animate__zoomIn">
+    <img id="camera-feed" src="{{ url_for('video_feed') }}" alt="Video Feed" class="w-full max-w-3xl rounded">
+    <div id="loading-spinner" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-80">
+      <svg class="animate-spin h-12 w-12 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex gap-4">
+    <button onclick="captureSnapshot()" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded shadow-md">📸 Capture Snapshot</button>
+    <a id="download-link" download="snapshot.jpg" class="hidden"></a>
+  </div>
+
+  <!-- Detection Result -->
+  <div id="result-box" class="w-full max-w-lg text-center mt-4">
+    <h3 class="text-lg font-semibold text-gray-700">Live Result:</h3>
+    <p id="detection-result" class="text-green-700 text-xl mt-2">Waiting for detection...</p>
+  </div>
+</div>
+
+<script>
+  // Hide spinner once video loads
+  document.getElementById('camera-feed').addEventListener('load', () => {
+    document.getElementById('loading-spinner').style.display = 'none';
+  });
+
+  // Capture snapshot logic
+  function captureSnapshot() {
+    const video = document.getElementById('camera-feed');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.naturalWidth;
+    canvas.height = video.naturalHeight;
+    const context = canvas.getContext('2d');
+    context.drawImage(video, 0, 0);
+    const snapshot = canvas.toDataURL('image/jpeg');
+
+    const link = document.getElementById('download-link');
+    link.href = snapshot;
+    link.click();
+  }
+
+  // Poll detection result every 1 second
+setInterval(() => {
+  fetch('/detection_result')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('detection-result').textContent = data.result;
+    })
+    .catch(err => {
+      document.getElementById('detection-result').textContent = 'Error getting result';
+    });
+}, 1000);
+
+  // Update detection result on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    fetch('/detection_result')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('detection-result').textContent = data.result;
+      })
+      .catch(err => {
+        document.getElementById('detection-result').textContent = 'Error getting result';
+      });
+  });
+</script>
+{% endblock %}

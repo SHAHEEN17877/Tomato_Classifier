@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Alerts - Tomato Detection{% endblock %}
+
+{% block content %}
+<div class="bg-white p-6 rounded-lg shadow-md">
+  <h2 class="text-2xl font-semibold text-red-600 mb-4">⚠️ Alert Detections</h2>
+  {% if alert_logs %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-white border border-gray-200 text-sm">
+        <thead class="bg-red-100 text-red-800">
+          <tr>
+            <th class="py-2 px-4 border-b">Timestamp</th>
+            <th class="py-2 px-4 border-b">Label</th>
+            <th class="py-2 px-4 border-b">Confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in alert_logs %}
+          <tr class="hover:bg-gray-50">
+            <td class="py-2 px-4 border-b">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td class="py-2 px-4 border-b">{{ log.label }}</td>
+            <td class="py-2 px-4 border-b">{{ log.confidence }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-gray-600">⚠️ No alerts found yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

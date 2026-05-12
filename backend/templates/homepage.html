@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="h-screen flex flex-col bg-gray-100">
+  <!-- Navbar (Optional: Make sticky or fixed) -->
+  <nav class="bg-white shadow-lg z-10">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center space-x-4">
+          <span class="text-2xl font-bold text-green-600">TomatoClassifier</span>
+          <div class="hidden md:flex space-x-4">
+            <a href="/" class="text-gray-700 hover:text-green-600 transition">Dashboard</a>
+            <div class="relative group">
+              <button class="text-gray-700 hover:text-green-600 transition focus:outline-none">Realtime ▾</button>
+              <div class="absolute hidden group-hover:block bg-white shadow rounded mt-2 w-40 z-50">
+                <a href="/realtime" class="block px-4 py-2 hover:bg-green-100">Live Feed</a>
+                <a href="/alerts" class="block px-4 py-2 hover:bg-green-100">Alerts</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-gray-700">Welcome, {{ current_user.username }}</span>
+          <a href="/logout" class="text-red-500 hover:text-red-700 transition">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Scrollable Dashboard Content -->
+  <div class="flex-1 overflow-y-auto px-4 py-6">
+    <div class="max-w-7xl mx-auto space-y-10">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white shadow rounded-lg p-6 hover:shadow-xl transition duration-300">
+          <h2 class="text-lg font-semibold text-gray-700">Total Images Classified</h2>
+          <p class="text-3xl text-green-600 mt-2">{{ total_classified or 0 }}</p>
+        </div>
+        <div class="bg-white shadow rounded-lg p-6 hover:shadow-xl transition duration-300">
+          <h2 class="text-lg font-semibold text-gray-700">"Not Good" Detections</h2>
+          <p class="text-3xl text-red-500 mt-2">{{ total_alerts or 0 }}</p>
+        </div>
+        <div class="bg-white shadow rounded-lg p-6 hover:shadow-xl transition duration-300">
+          <h2 class="text-lg font-semibold text-gray-700">Logged In Role</h2>
+          <p class="text-2xl text-indigo-600 mt-2">{{ current_user.role }}</p>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Class Distribution</h2>
+        <canvas id="classChart"></canvas>
+      </div>
+
+      <!-- Logs -->
+      <div class="bg-white shadow rounded-lg p-6 overflow-x-auto">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Recent Detections</h2>
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="bg-gray-200 text-gray-700">
+              <th class="py-2 px-4 text-left">Timestamp</th>
+              <th class="py-2 px-4 text-left">Class</th>
+              <th class="py-2 px-4 text-left">Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in recent_logs %}
+            <tr class="border-t">
+              <td class="py-2 px-4">{{ row.timestamp }}</td>
+              <td class="py-2 px-4">{{ row.label }}</td>
+              <td class="py-2 px-4">{{ row.confidence }}%</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="3" class="text-center text-gray-500 py-4">No detections found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('classChart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ chart_labels | tojson }},
+      datasets: [{
+        label: 'Detections',
+        data: {{ chart_data | tojson }},
+        backgroundColor: ['#f87171', '#facc15', '#34d399', '#60a5fa']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right' }
+      }
+    }
+  });
+</script>
+{% endblock %}

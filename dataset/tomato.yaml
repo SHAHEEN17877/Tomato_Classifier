@@ -1,0 +1,14 @@
+path: D:/Proj/Tomato_Classifier/dataset
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 4
+names: ['Growing Stage', 'Not Good', 'Ripe', 'Unripe']
+
+roboflow:
+  workspace: samiullah-a-hulkoti-eifpr
+  project: tomato-classification-di8lk
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/samiullah-a-hulkoti-eifpr/tomato-classification-di8lk/dataset/1
